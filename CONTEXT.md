@@ -20,6 +20,10 @@ _Avoid_: style, vibe, persona
 
 ### Producing audio
 
+**Engine**:
+A speech-synthesis model that turns a Script into a Take in a given Voice. Engines are interchangeable.
+_Avoid_: model, backend, TTS
+
 **Script**:
 The text a user submits to be spoken.
 _Avoid_: input, prompt, text
