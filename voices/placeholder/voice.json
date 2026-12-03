@@ -1,0 +1,7 @@
+{
+  "name": "Placeholder (tones)",
+  "engine": "placeholder",
+  "engine_settings": { "pitch_hz": 130, "pace": 1.0 },
+  "traits": ["stand-in until the bake-off picks a real Voice"],
+  "default_seconds_per_word": 0.38
+}

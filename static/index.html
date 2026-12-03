@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #fff; --ink: #1d1c1a; --muted: #6b6862; --line: #e3e0da;
+    --accent: #2f5bea; --accent-ink: #fff; --bad: #b3261e;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --panel: #1f1f1d; --ink: #ecebe8; --muted: #9a978f; --line: #33322f; --accent: #6d8cff; --accent-ink: #0d0d0c; --bad: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 20px; }
+  h2 { font-size: 15px; margin: 32px 0 10px; color: var(--muted); font-weight: 600; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
+  select, textarea, button { font: inherit; color: inherit; }
+  select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+  textarea { width: 100%; min-height: 220px; resize: vertical; padding: 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); line-height: 1.5; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .spread { justify-content: space-between; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .estimate { font-variant-numeric: tabular-nums; font-size: 14px; }
+  .btn { text-decoration: none; display: inline-block; color: var(--ink); }
+  button, .btn { border: 1px solid var(--line); background: var(--panel); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  progress { width: 220px; }
+  .duration { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  audio { width: 100%; margin: 10px 0; }
+  .error { color: var(--bad); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: 10px 0; border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; }
+  .take-text { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 460px; }
+  .num { font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice</h1>
+
+  <div class="panel">
+    <div class="row spread">
+      <div>
+        <label for="voice">Voice</label>
+        <select id="voice"></select>
+      </div>
+      <div class="estimate" id="estimate" aria-live="polite">—</div>
+    </div>
+    <div style="margin-top:14px">
+      <label for="script">Script</label>
+      <textarea id="script" placeholder="Paste or write your Script. Cues like [laughs] or [sighs] steer delivery; ... adds a pause."></textarea>
+    </div>
+    <div class="row spread" style="margin-top:10px">
+      <span class="hint">Cues an Engine can't perform are dropped.</span>
+      <div class="row">
+        <span id="progress" class="row" hidden><progress id="bar" max="1" value="0"></progress><span id="progressText" class="hint num"></span></span>
+        <button id="cancel" hidden>Cancel</button>
+        <button id="generate" class="primary">Generate</button>
+      </div>
+    </div>
+    <p id="error" class="error" hidden></p>
+  </div>
+
+  <div id="result" hidden>
+    <h2>Take</h2>
+    <div class="panel">
+      <div class="row spread">
+        <div>
+          <div class="hint">Duration</div>
+          <div class="duration" id="duration"></div>
+          <div class="hint" id="vsEstimate"></div>
+        </div>
+        <div class="row">
+          <a id="dlMp3" class="btn" href="#">Download MP3</a>
+          <a id="dlWav" class="btn" href="#">WAV</a>
+        </div>
+      </div>
+      <audio id="player" controls></audio>
+    </div>
+  </div>
+
+  <h2>Recent Takes</h2>
+  <div class="panel"><ul id="takes"><li class="hint">No Takes yet.</li></ul></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = s => {
+  const m = Math.floor(s / 60), sec = s - m * 60;
+  return `${m}:${sec.toFixed(1).padStart(4, "0")}`;
+};
+let job = null, lastEstimate = null, estimateTimer = null;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.detail || res.statusText);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+async function loadVoices() {
+  const voices = await api("/api/voices");
+  $("voice").innerHTML = voices.map(v => `<option value="${v.id}" title="${v.traits.join(", ")}">${v.name}</option>`).join("");
+  const saved = localStorage.getItem("voice");
+  if (saved && voices.some(v => v.id === saved)) $("voice").value = saved;
+}
+
+function scheduleEstimate() {
+  clearTimeout(estimateTimer);
+  estimateTimer = setTimeout(updateEstimate, 200);
+}
+
+async function updateEstimate() {
+  const script = $("script").value;
+  if (!script.trim()) { $("estimate").textContent = "—"; lastEstimate = null; return; }
+  const e = await api("/api/estimate", { method: "POST", body: JSON.stringify({ script, voice: $("voice").value }) });
+  lastEstimate = e.seconds;
+  $("estimate").textContent = `~${fmt(e.seconds)} · ${e.words} words · ${e.chunks} chunk${e.chunks === 1 ? "" : "s"}`;
+}
+
+function setBusy(busy) {
+  $("generate").disabled = busy;
+  $("cancel").hidden = !busy;
+  $("progress").hidden = !busy;
+}
+
+function showError(msg) {
+  $("error").hidden = !msg;
+  $("error").textContent = msg || "";
+}
+
+async function generate() {
+  showError(null);
+  const estimate = lastEstimate;
+  try {
+    job = await api("/api/takes", { method: "POST", body: JSON.stringify({ script: $("script").value, voice: $("voice").value }) });
+  } catch (e) { showError(e.message); return; }
+  setBusy(true);
+  while (job && ["queued", "running"].includes(job.state)) {
+    $("bar").max = job.chunks || 1;
+    $("bar").value = job.chunk;
+    $("progressText").textContent = job.state === "queued" ? "Queued…" : `Chunk ${Math.min(job.chunk + 1, job.chunks)} of ${job.chunks}`;
+    await new Promise(r => setTimeout(r, 400));
+    job = await api(`/api/jobs/${job.id}`);
+  }
+  setBusy(false);
+  if (job.state === "done") showTake(job.take, estimate);
+  else if (job.state === "failed") showError(`Generation failed: ${job.error}`);
+  job = null;
+  loadTakes();
+  updateEstimate();  // the new Take has recalibrated this Voice's rate
+}
+
+function showTake(take, estimate) {
+  $("result").hidden = false;
+  $("duration").textContent = fmt(take.duration);
+  $("vsEstimate").textContent = estimate != null ? `estimated ~${fmt(estimate)}` : "";
+  $("player").src = `/api/takes/${take.id}/audio?format=mp3`;
+  $("dlMp3").href = `/api/takes/${take.id}/audio?format=mp3&download=true`;
+  $("dlWav").href = `/api/takes/${take.id}/audio?format=wav&download=true`;
+}
+
+async function loadTakes() {
+  const takes = await api("/api/takes");
+  const list = $("takes");
+  if (!takes.length) { list.innerHTML = `<li class="hint">No Takes yet.</li>`; return; }
+  list.innerHTML = "";
+  for (const t of takes) {
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="row spread">
+        <div><div class="take-text"></div><div class="hint"><span class="num">${fmt(t.duration)}</span> · ${t.voice} · ${new Date(t.created * 1000).toLocaleString()}</div></div>
+        <div class="row"><button data-act="play">Play</button><button data-act="delete">Delete</button></div>
+      </div>`;
+    li.querySelector(".take-text").textContent = t.script;
+    li.querySelector("[data-act=play]").onclick = () => { showTake(t, null); $("player").play(); };
+    li.querySelector("[data-act=delete]").onclick = async () => {
+      if (!confirm("Delete this Take?")) return;
+      await api(`/api/takes/${t.id}`, { method: "DELETE" });
+      loadTakes(); updateEstimate();
+    };
+    list.appendChild(li);
+  }
+}
+
+$("script").addEventListener("input", scheduleEstimate);
+$("voice").addEventListener("change", () => { localStorage.setItem("voice", $("voice").value); updateEstimate(); });
+$("generate").addEventListener("click", generate);
+$("cancel").addEventListener("click", () => job && api(`/api/jobs/${job.id}`, { method: "DELETE" }));
+
+loadVoices().then(updateEstimate);
+loadTakes();
+</script>
+</body>
+</html>
