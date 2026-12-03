@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donor Audition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a practical studio casting sheet, calm and exact.
+   IDEA: the call sheet a sound engineer marks up during auditions.
+   PICTURE: each candidate's own waveform, large, played by clicking it.
+   COLOUR and TYPE: stone ground, white sheets, black ink, one brick accent; Schibsted Grotesk.
+   LAYOUT: brief on top, then one wide row per candidate, picks bar sticky at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--sheet:light-dark(#fff,#211e1b);--ink:light-dark(#151412,#ece9e4);--muted:light-dark(#68635b,#a39d93);--line:light-dark(#d9d5ce,#36322d);--wave:light-dark(#b9b3a9,#4c463f);--accent:light-dark(#c8371e,#ff6a4d);--accent-ink:light-dark(#fff,#170d0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:700}
+.lede{max-width:68ch;margin:0;color:var(--ink)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 28px;margin-top:22px;font-size:14px;color:var(--muted)}
+.notes b{color:var(--ink);font-weight:600;display:block}
+.list{display:grid;gap:14px;padding-top:0}
+.cand{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:18px clamp(14px,2.5vw,24px);display:grid;grid-template-columns:64px minmax(0,1fr) 260px;gap:8px 22px;align-items:center}
+.cand.picked{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.letter{font-size:44px;font-weight:700;line-height:1}
+.who{font-size:13px;color:var(--muted)}
+.wavebox{position:relative;height:84px;cursor:pointer;border-radius:8px;outline-offset:3px}
+.wavebox:focus-visible{outline:2px solid var(--accent)}
+.wavebox svg{position:absolute;top:0;bottom:0;left:56px;width:calc(100% - 56px);height:100%}
+.playtag{position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--sheet);display:grid;place-items:center;font-size:15px;pointer-events:none}
+.text{font-size:14px;color:var(--muted);margin:6px 0 0 56px}
+.text q{quotes:"“" "”"}
+.meters{display:grid;gap:8px;font-size:13px}
+.m{display:grid;grid-template-columns:76px 1fr 58px;gap:8px;align-items:center}
+.m span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{position:relative;height:8px;background:var(--line);border-radius:4px}
+.fill{position:absolute;top:0;bottom:0;left:0;background:var(--ink);border-radius:4px}
+.target{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent)}
+.pick{margin-top:6px;font:600 15px "Schibsted Grotesk",sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.pick:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.picked .pick{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:14px max(5vw,16px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar p{margin:0}
+.copy{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--accent);color:var(--accent-ink);font:600 15px "Schibsted Grotesk",sans-serif;cursor:pointer}
+.copy:disabled{opacity:.45;cursor:default}
+.method{font-size:14px;color:var(--muted);max-width:75ch}
+.method h2{font-size:20px;color:var(--ink);margin:0 0 8px}
+@media(max-width:860px){.cand{grid-template-columns:48px minmax(0,1fr)}.letter{font-size:34px}.side{grid-column:1/-1}.text{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.cand{transition:box-shadow .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Donor Audition: pick one or two voices for the bake-off</h1>
+  <p class="lede">These are the closest matches to your Voice Traits out of __POOL__ male speakers from three openly licensed speech datasets. Click a waveform to listen, then mark the one or two whose <em>sound</em> you'd want to hear for ten minutes.</p>
+  <div class="notes">
+    <div><b>Judge the timbre, not the delivery</b>These are people reading books aloud, so they're calmer than commentary. Pace and attitude get shaped later; the raw sound of the voice can't be.</div>
+    <div><b>The red marks are the targets</b>Mid-low pitch (about 110 Hz), lots of pitch movement (animated, not monotone), and fast pace (3+ words a second).</div>
+    <div><b>All speakers consented</b>Every recording is from a dataset released for speech research and synthesis (CC BY 4.0 or CC BY-NC 4.0).</div>
+  </div>
+</header>
+
+<main class="band list" id="list"></main>
+
+<section class="band method">
+  <h2>How these were chosen</h2>
+  <p>Each speaker's pitch, pitch movement and pace were measured over six clips. The score weighs closeness to 110 Hz (35%), pitch movement (30%) and pace (35%), and the top six are shown in score order. Candidates come from LibriTTS-R and Hi-Fi TTS (audiobook readers, CC BY 4.0) and Expresso (studio actors, CC BY-NC 4.0, fine because the videos won't be monetized). Samples are joined clips, loudness-matched, about 11 seconds each.</p>
+</section>
+
+<div class="bar" role="region" aria-label="Your picks">
+  <p id="summary">No picks yet. Mark one or two voices.</p>
+  <button class="copy" id="copy" disabled>Copy picks</button>
+</div>
+
+<script>
+{
+const C = __DATA__;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let picks = new Set();
+try { picks = new Set(JSON.parse(localStorage.getItem("picks") || "[]")); } catch (e) {}
+const meter = (label, v, lo, hi, target, shown) => {
+  const pct = Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+  const t = (target - lo) / (hi - lo) * 100;
+  return `<div class="m"><span>${label}</span><span class="track"><span class="fill" style="width:${pct}%"></span><span class="target" style="left:${t}%"></span></span><span>${shown}</span></div>`;
+};
+const wave = p => {
+  const n = p.length, w = 1000, h = 84, x0 = 0, bw = (w - x0) / n;
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><clipPath id="CLIP"><rect class="prog" x="${x0}" y="0" width="0" height="${h}"/></clipPath></defs>
+    ${p.map((v, i) => { const bh = Math.max(2, v * (h - 8)); return `<rect x="${(x0 + i * bw).toFixed(1)}" y="${((h - bh) / 2).toFixed(1)}" width="${(bw * 0.6).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="var(--wave)"/>`; }).join("")}
+    <g clip-path="url(#CLIP)">${p.map((v, i) => { const bh = Math.max(2, v * (h - 8)); return `<rect x="${(x0 + i * bw).toFixed(1)}" y="${((h - bh) / 2).toFixed(1)}" width="${(bw * 0.6).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="var(--accent)"/>`; }).join("")}</g>
+  </svg>`;
+};
+const list = document.getElementById("list");
+list.innerHTML = C.map(c => `
+  <article class="cand" id="${c.id}">
+    <div class="letter">${c.letter}</div>
+    <div>
+      <div class="wavebox" tabindex="0" role="button" aria-label="Play candidate ${c.letter}">${wave(c.peaks).replace(/CLIP/g, "clip-" + c.id)}<span class="playtag">▶</span></div>
+      <p class="text"><q>${esc(c.text)}</q></p>
+      <audio preload="none" src="${esc(c.file)}"></audio>
+    </div>
+    <div class="side">
+      <div class="who">${esc(c.source)} · speaker ${esc(c.speaker)} · ${esc(c.license)} · ${c.secs}s</div>
+      <div class="meters" style="margin-top:8px">
+        ${meter("Pitch", c.pitch, 70, 170, 110, c.pitch + " Hz")}
+        ${meter("Movement", c.move, 0, 5, 3, "±" + c.move + " st")}
+        ${meter("Pace", c.pace, 2, 4, 3.2, c.pace + " w/s")}
+      </div>
+      <button class="pick" style="width:100%" aria-pressed="false">Pick ${c.letter} for bake-off</button>
+    </div>
+  </article>`).join("");
+
+let current = null;
+const label = c => `${c.letter} (${c.source} speaker ${c.speaker})`;
+const render = () => {
+  for (const c of C) {
+    const el = document.getElementById(c.id), on = picks.has(c.id);
+    el.classList.toggle("picked", on);
+    const b = el.querySelector(".pick");
+    b.setAttribute("aria-pressed", on);
+    b.textContent = on ? `Picked ${c.letter} ✓` : `Pick ${c.letter} for bake-off`;
+  }
+  const chosen = C.filter(c => picks.has(c.id));
+  document.getElementById("summary").textContent = chosen.length ? "Your picks: " + chosen.map(label).join(", ") : "No picks yet. Mark one or two voices.";
+  document.getElementById("copy").disabled = !chosen.length;
+  try { localStorage.setItem("picks", JSON.stringify([...picks])); } catch (e) {}
+};
+
+for (const c of C) {
+  const el = document.getElementById(c.id), audio = el.querySelector("audio"), box = el.querySelector(".wavebox");
+  const prog = el.querySelector(".prog"), tag = el.querySelector(".playtag");
+  const toggle = () => {
+    if (current && current !== audio) current.pause();
+    if (audio.paused) { audio.play().catch(() => {}); current = audio; } else audio.pause();
+  };
+  box.addEventListener("click", toggle);
+  box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  audio.addEventListener("play", () => tag.textContent = "❚❚");
+  audio.addEventListener("pause", () => tag.textContent = "▶");
+  audio.addEventListener("ended", () => { tag.textContent = "▶"; prog.setAttribute("width", 0); });
+  audio.addEventListener("timeupdate", () => {
+    if (audio.duration) prog.setAttribute("width", 1000 * audio.currentTime / audio.duration);
+  });
+  el.querySelector(".pick").addEventListener("click", () => {
+    picks.has(c.id) ? picks.delete(c.id) : picks.add(c.id);
+    render();
+  });
+}
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = "Bake-off picks: " + C.filter(c => picks.has(c.id)).map(label).join(", ");
+  const btn = document.getElementById("copy");
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+  catch (e) { btn.textContent = "Copy failed. Tell Claude the letters"; }
+  setTimeout(() => btn.textContent = "Copy picks", 2000);
+});
+render();
+}
+</script>
+</body>
+</html>
