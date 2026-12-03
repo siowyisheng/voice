@@ -7,8 +7,12 @@ A text-to-speech studio: you paste a Script, pick a Voice, and get back a Take y
 ### Voices
 
 **Voice**:
-An original synthetic speaker with a fixed sound (pitch, timbre, warmth) and a default delivery (pace, tone, emphasis). Never a clone of a real person who hasn't consented.
+A synthetic speaker with a fixed sound (pitch, timbre, warmth) and a default delivery (pace, tone, emphasis), learned from one Donor's recordings.
 _Avoid_: speaker, model, preset
+
+**Donor**:
+The consenting human whose recorded speech a Voice is trained on. A Voice never has a Donor who hasn't consented.
+_Avoid_: source speaker, actor, reference voice
 
 **Voice Traits**:
 The short list of qualities that defines a Voice, such as "mid-low male, fast conversational pace, dry/wry, expressive emphasis". This list is the brief a Voice is built from and judged against.
