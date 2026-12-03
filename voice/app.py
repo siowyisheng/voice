@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from .engines import REQUIREMENTS, engine_available
 from .estimate import estimate_seconds
 from .script import count_words, split_chunks
 from .studio import Studio
@@ -47,7 +48,17 @@ def create_app(studio: Studio | None = None) -> FastAPI:
 
     @app.get("/api/voices")
     def voices():
-        return [{"id": v.id, "name": v.name, "engine": v.engine, "traits": v.traits} for v in studio.voices.values()]
+        return [
+            {
+                "id": v.id,
+                "name": v.name,
+                "engine": v.engine,
+                "traits": v.traits,
+                "available": engine_available(v.engine),
+                "install": f"uv sync --extra {v.engine}" if v.engine in REQUIREMENTS else None,
+            }
+            for v in studio.voices.values()
+        ]
 
     @app.post("/api/estimate")
     def estimate(body: ScriptIn):

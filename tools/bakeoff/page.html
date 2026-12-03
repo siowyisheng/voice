@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Bake-off</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--sheet:light-dark(#fff,#211e1b);--ink:light-dark(#151412,#ece9e4);--muted:light-dark(#68635b,#a39d93);--line:light-dark(#d9d5ce,#36322d);--accent:light-dark(#c8371e,#ff6a4d);--accent-ink:light-dark(#fff,#170d0a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 12px}
+p{margin:0 0 12px;max-width:68ch}
+.muted{color:var(--muted);font-size:14px}
+details{margin:16px 0 28px;font-size:14px;color:var(--muted)}
+.sample{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:52px 1fr auto;gap:8px 18px;align-items:center}
+.letter{font-size:38px;font-weight:700;line-height:1}
+audio{width:100%}
+select{font:inherit;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}
+.reveal{grid-column:2/-1;font-size:14px;color:var(--muted)}
+.reveal b{color:var(--ink)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;min-height:150px;margin-top:14px;font:14px/1.5 ui-monospace,monospace;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}
+@media(max-width:600px){.sample{grid-template-columns:40px 1fr}.sample select{grid-column:1/-1}.reveal{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice Bake-off</h1>
+  <p>Every sample is the same Donor reading the same Script on a different Engine (or setting). The order is shuffled and the names are hidden. Listen to all of them, then rank them from <b>1 = best</b> against the Voice Traits: <b>mid-low, fast, conversational, dry and wry, expressive emphasis, and above all not sounding like AI</b>.</p>
+  <p class="muted">Listen for artifacts as well: robotic or metallic sound, mumbled words, odd pauses at Chunk joins, and the voice drifting away from the Donor.</p>
+  <details><summary>The Bake-off Script</summary><p>__SCRIPT__</p></details>
+
+  <div id="list"></div>
+
+  <div class="bar">
+    <button class="primary" id="reveal" disabled>Reveal Engines</button>
+  </div>
+  <textarea id="result" readonly hidden></textarea>
+  <p class="muted" id="hint" hidden>Copy the text above and paste it to Claude.</p>
+</main>
+<script>
+{
+const S = __DATA__;
+const list = document.getElementById("list");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const options = S.map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+list.innerHTML = S.map((s, i) => `
+  <section class="sample">
+    <div class="letter">${s.letter}</div>
+    <audio controls preload="metadata" src="data:audio/mpeg;base64,${s.audio}"></audio>
+    <select data-i="${i}" aria-label="Rank for ${s.letter}"><option value="">Rank…</option>${options}</select>
+    <div class="reveal" hidden>
+      <b>${esc(s.name)}</b> · ${s.duration}s of audio · generated in ${s.generate_seconds}s (${s.realtime_factor}× real time)
+    </div>
+  </section>`).join("");
+
+const selects = [...document.querySelectorAll("select")];
+const btn = document.getElementById("reveal");
+const check = () => {
+  const vals = selects.map(s => s.value).filter(Boolean);
+  btn.disabled = vals.length !== S.length || new Set(vals).size !== S.length;
+  btn.textContent = btn.disabled && vals.length === S.length ? "Each rank can be used once" : "Reveal Engines";
+};
+selects.forEach(s => s.addEventListener("change", check));
+document.querySelectorAll("audio").forEach(a => a.addEventListener("play", () =>
+  document.querySelectorAll("audio").forEach(o => o !== a && o.pause())));
+
+btn.addEventListener("click", () => {
+  document.querySelectorAll(".reveal").forEach(r => r.hidden = false);
+  const ranked = selects.map(s => ({ rank: +s.value, s: S[+s.dataset.i] })).sort((a, b) => a.rank - b.rank);
+  const out = document.getElementById("result");
+  out.value = "Bake-off ranking (blind):\n" + ranked.map(r =>
+    `${r.rank}. ${r.s.letter} = ${r.s.name} (${r.s.voice}), ${r.s.duration}s, RTF ${r.s.realtime_factor}`).join("\n") +
+    "\n\nNotes: ";
+  out.hidden = false;
+  document.getElementById("hint").hidden = false;
+  out.focus();
+});
+}
+</script>
+</body>
+</html>

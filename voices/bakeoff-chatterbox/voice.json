@@ -1,0 +1,18 @@
+{
+  "name": "Bake-off: Chatterbox",
+  "engine": "chatterbox",
+  "engine_settings": {
+    "reference_audio": "donors/libritts-r-3000/reference.wav",
+    "reference_text": "donors/libritts-r-3000/reference.txt",
+    "seed": 42,
+    "exaggeration": 0.5,
+    "cfg_weight": 0.5
+  },
+  "traits": [
+    "mid-low male",
+    "fast conversational",
+    "dry/wry",
+    "expressive emphasis"
+  ],
+  "default_seconds_per_word": 0.38
+}

@@ -113,9 +113,13 @@ async function api(path, opts = {}) {
 
 async function loadVoices() {
   const voices = await api("/api/voices");
-  $("voice").innerHTML = voices.map(v => `<option value="${v.id}" title="${v.traits.join(", ")}">${v.name}</option>`).join("");
+  $("voice").innerHTML = voices.map(v =>
+    `<option value="${v.id}" title="${v.available ? v.traits.join(", ") : "Not installed: run " + v.install}" ${v.available ? "" : "disabled"}>${v.name}${v.available ? "" : " (not installed)"}</option>`
+  ).join("");
   const saved = localStorage.getItem("voice");
-  if (saved && voices.some(v => v.id === saved)) $("voice").value = saved;
+  const usable = voices.filter(v => v.available);
+  if (saved && usable.some(v => v.id === saved)) $("voice").value = saved;
+  else if (usable.length) $("voice").value = (usable.find(v => v.engine !== "placeholder") || usable[0]).id;
 }
 
 function scheduleEstimate() {

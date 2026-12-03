@@ -2,10 +2,10 @@
 name = "voice"
 version = "0.1.0"
 description = "Local text-to-speech studio"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
 dependencies = [
-    "fastapi>=0.165.1",
-    "numpy>=2.4.6",
+    "fastapi>=0.115",
+    "numpy>=1.24",
     "uvicorn>=0.55.0",
 ]
 
@@ -18,3 +18,12 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[project.optional-dependencies]
+f5 = ["f5-tts"]
+chatterbox = ["chatterbox-tts>=0.1.7", "setuptools<81"]  # perth (watermarker) imports pkg_resources
+qwen3 = ["qwen-tts", "soundfile"]
+
+[tool.uv]
+# Each Engine brings its own torch/transformers pins; they're installed one at a time.
+conflicts = [[{ extra = "f5" }, { extra = "chatterbox" }, { extra = "qwen3" }]]

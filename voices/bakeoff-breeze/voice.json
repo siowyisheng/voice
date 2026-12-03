@@ -1,0 +1,18 @@
+{
+  "name": "Bake-off: Breeze TTS 2 (directed)",
+  "engine": "breeze",
+  "engine_settings": {
+    "reference_audio": "donors/libritts-r-3000/reference.wav",
+    "reference_text": "donors/libritts-r-3000/reference.txt",
+    "seed": 42,
+    "cfg_scale": 4,
+    "instruction": "A quick, dry, wry delivery, like a sardonic commentator thinking out loud: fast run-on sentences, deadpan asides, punchy emphasis on the jokes, conversational and never theatrical."
+  },
+  "traits": [
+    "mid-low male",
+    "fast conversational",
+    "dry/wry",
+    "expressive emphasis"
+  ],
+  "default_seconds_per_word": 0.38
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Bake-off: Qwen3-TTS",
+  "engine": "qwen3",
+  "engine_settings": {
+    "reference_audio": "donors/libritts-r-3000/reference.wav",
+    "reference_text": "donors/libritts-r-3000/reference.txt",
+    "seed": 42
+  },
+  "traits": [
+    "mid-low male",
+    "fast conversational",
+    "dry/wry",
+    "expressive emphasis"
+  ],
+  "default_seconds_per_word": 0.38
+}

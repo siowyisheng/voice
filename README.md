@@ -7,8 +7,8 @@ Vocabulary lives in [CONTEXT.md](CONTEXT.md); decisions in [docs/adr](docs/adr).
 ## Status
 
 1. **App with a placeholder Engine** ✅ The placeholder "speaks" in tones so timing, chunking and the page can be tested without a GPU.
-2. **Donor Audition shortlist** ✅ `auditions/donor-shortlist.json` (built by `tools/audition.py` and `tools/audition_page.py`); waiting on picks
-3. Bake-off (F5-TTS, Chatterbox, Orpheus) on the RTX 3080
+2. **Donor Audition** ✅ Picked LibriTTS-R speaker 3000; see `donors/libritts-r-3000/`
+3. **Bake-off** (F5-TTS, Chatterbox, Qwen3-TTS, optional Breeze TTS 2) on the RTX 3080; see [tools/bakeoff/README.md](tools/bakeoff/README.md)
 4. Plug in the winning Voice
 5. Fine-tune if needed
 
@@ -58,7 +58,9 @@ Files the Engine needs (reference audio, fine-tuned weights) go in the same fold
 
 ## Adding an Engine
 
-Implement the `Engine` protocol in `voice/engines/` (a `name`, the `cues` it supports, and `synthesize(text, settings) -> (samples, sample_rate)` for one Chunk), then register it in `get_engine`. Chunking, cues, joining, timing and storage are handled outside the Engine.
+Engines so far: `placeholder`, `f5`, `chatterbox`, `qwen3` (each installed with `uv sync --extra <name>`; one at a time, since their dependencies clash) and `breeze` (talks to a separately run Breeze server).
+
+To add one, implement the `Engine` protocol in `voice/engines/` (a `name`, the `cues` it supports, and `synthesize(text, settings) -> (samples, sample_rate)` for one Chunk), then register it in `get_engine`. Chunking, cues, joining, timing and storage are handled outside the Engine.
 
 ## Development
 
