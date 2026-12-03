@@ -45,3 +45,17 @@ _Avoid_: length, runtime
 **Estimated Duration**:
 A prediction of a Script's Duration in a given Voice, shown before any audio is produced.
 _Avoid_: estimate, predicted length
+
+### Choosing a Voice
+
+**Audition**:
+Listening to short samples from candidate Donors to shortlist who goes into a Bake-off.
+_Avoid_: screening, casting
+
+**Bake-off**:
+A blind comparison where each shortlisted Donor and Engine pair speaks the same Bake-off Script, and the user ranks the results against the Voice Traits.
+_Avoid_: benchmark, eval, test
+
+**Bake-off Script**:
+The one fixed Script, about 45 seconds of commentary-style writing, that every Bake-off candidate speaks.
+_Avoid_: test sentence, sample text
