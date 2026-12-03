@@ -1,0 +1,165 @@
+[
+  {
+    "source": "LibriTTS-R",
+    "speaker": "6925",
+    "license": "CC BY 4.0",
+    "clips": [
+      {
+        "text": "'I tell you it was a tiger,' said the king."
+      },
+      {
+        "text": "'In prison,' replied the farmer; 'if your majesty will clear this court of the jackals I will explain.'"
+      },
+      {
+        "text": "'Listen to that tiger!' remarked the king."
+      },
+      {
+        "text": "'As you like,' answered the queen, 'there isn't any doubt which it was.'"
+      }
+    ],
+    "pitch_hz": 108.84353741496598,
+    "pitch_range_st": 3.147382949156844,
+    "words_per_sec": 3.9705882352941173,
+    "score": 0.992
+  },
+  {
+    "source": "LibriTTS-R",
+    "speaker": "458",
+    "license": "CC BY 4.0",
+    "clips": [
+      {
+        "text": "And the one, which he had found on a tree was called Fundevogel, because a bird had carried it away."
+      },
+      {
+        "text": "The two children therefore got up, dressed themselves quickly, and went away."
+      },
+      {
+        "text": "Then the cook sent three servants after them, who were to run and overtake the children."
+      }
+    ],
+    "pitch_hz": 106.66666666666667,
+    "pitch_range_st": 3.8534332099394795,
+    "words_per_sec": 3.818615751789976,
+    "score": 0.977
+  },
+  {
+    "source": "LibriTTS-R",
+    "speaker": "460",
+    "license": "CC BY 4.0",
+    "clips": [
+      {
+        "text": "I know no way in which a writer may more fittingly introduce his work to the public than by giving a brief account of who and what he is."
+      },
+      {
+        "text": "After this, no new ideas can be imparted to him."
+      },
+      {
+        "text": "Yet these works are of so humorous a character that for many years it was found impossible to print them."
+      }
+    ],
+    "pitch_hz": 113.47517730496453,
+    "pitch_range_st": 2.976508005437881,
+    "words_per_sec": 3.995756718528996,
+    "score": 0.973
+  },
+  {
+    "source": "LibriTTS-R",
+    "speaker": "3000",
+    "license": "CC BY 4.0",
+    "clips": [
+      {
+        "text": "Take a course of good water and air, and in the eternal youth of Nature you may renew your own."
+      },
+      {
+        "text": "But Shasta is always at home to those who love her, and is ever in a thrill of enthusiastic activity-burning fires within, grinding glaciers without, and fountains ever flowing."
+      }
+    ],
+    "pitch_hz": 109.58904109589041,
+    "pitch_range_st": 3.55916366942738,
+    "words_per_sec": 2.9577464788732395,
+    "score": 0.971
+  },
+  {
+    "source": "LibriTTS-R",
+    "speaker": "831",
+    "license": "CC BY 4.0",
+    "clips": [
+      {
+        "text": "\"It wasn't that one at all, miss,\" said the ostler, \"I'd SWEAR\""
+      },
+      {
+        "text": "Went into the yard, sir, got out the two bicycles, sir, and went off, sir-about twenty minutes ago.\""
+      },
+      {
+        "text": "He started up in a gusty frenzy with a vague idea of pursuit, and incontinently sat down again with a concussion that stirred the bar below to its depths."
+      }
+    ],
+    "pitch_hz": 114.28571428571429,
+    "pitch_range_st": 3.8904455162635254,
+    "words_per_sec": 3.365643511039311,
+    "score": 0.97
+  },
+  {
+    "source": "LibriTTS-R",
+    "speaker": "7190",
+    "license": "CC BY 4.0",
+    "clips": [
+      {
+        "text": "He had become keen, like a dog on the trail, and, old as he was, seemed incapable of fatigue."
+      },
+      {
+        "text": "I told you I was not certain of my theory."
+      },
+      {
+        "text": "The shed, with its slanting roof, served to block a narrow, overgrown path between two precipitous chalk walls."
+      }
+    ],
+    "pitch_hz": 114.28571428571429,
+    "pitch_range_st": 3.0314517238114473,
+    "words_per_sec": 3.5439137134052388,
+    "score": 0.97
+  },
+  {
+    "source": "Hi-Fi TTS",
+    "speaker": "6097",
+    "license": "CC BY 4.0",
+    "clips": [
+      {
+        "text": "you knew his brother Panda and his captains,"
+      },
+      {
+        "text": "did you not stand and say,"
+      },
+      {
+        "text": "as already it was great among many another tribe,"
+      },
+      {
+        "text": "and after all there was killing-of our own people,"
+      },
+      {
+        "text": "mine may pass down with it."
+      }
+    ],
+    "pitch_hz": 125.98425196850394,
+    "pitch_range_st": 2.168688359939434,
+    "words_per_sec": 3.565891472868217,
+    "score": 0.805
+  },
+  {
+    "source": "Expresso",
+    "speaker": "ex01",
+    "license": "CC BY-NC 4.0",
+    "clips": [
+      {
+        "text": "Why are you beating up my jukebox?"
+      },
+      {
+        "text": "Knock! Knock! Who's there? Lettuce. Lettuce who? Let us in, we are cold out here!"
+      }
+    ],
+    "pitch_hz": 141.5929203539823,
+    "pitch_range_st": 3.163584465987276,
+    "words_per_sec": 1.7725258493353029,
+    "score": 0.623
+  }
+]

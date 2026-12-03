@@ -7,7 +7,7 @@ Vocabulary lives in [CONTEXT.md](CONTEXT.md); decisions in [docs/adr](docs/adr).
 ## Status
 
 1. **App with a placeholder Engine** ✅ The placeholder "speaks" in tones so timing, chunking and the page can be tested without a GPU.
-2. Donor Audition shortlist
+2. **Donor Audition shortlist** ✅ `auditions/donor-shortlist.json` (built by `tools/audition.py` and `tools/audition_page.py`); waiting on picks
 3. Bake-off (F5-TTS, Chatterbox, Orpheus) on the RTX 3080
 4. Plug in the winning Voice
 5. Fine-tune if needed

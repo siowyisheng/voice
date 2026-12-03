@@ -48,13 +48,14 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:bal
 .method{font-size:14px;color:var(--muted);max-width:75ch}
 .method h2{font-size:20px;color:var(--ink);margin:0 0 8px}
 @media(max-width:860px){.cand{grid-template-columns:48px minmax(0,1fr)}.letter{font-size:34px}.side{grid-column:1/-1}.text{margin-left:0}}
+@media(max-width:600px){.cand{grid-template-columns:minmax(0,1fr)}.letter{font-size:28px}}
 @media(prefers-reduced-motion:no-preference){.cand{transition:box-shadow .15s,border-color .15s}}
 </style>
 </head>
 <body>
 <header class="band">
   <h1>Donor Audition: pick one or two voices for the bake-off</h1>
-  <p class="lede">These are the closest matches to your Voice Traits out of __POOL__ male speakers from three openly licensed speech datasets. Click a waveform to listen, then mark the one or two whose <em>sound</em> you'd want to hear for ten minutes.</p>
+  <p class="lede">The top six are the closest matches to your Voice Traits out of __POOL__ male speakers from three openly licensed speech datasets. Two wildcards follow. Click a waveform to listen, then mark the one or two whose <em>sound</em> you'd want to hear for ten minutes.</p>
   <div class="notes">
     <div><b>Judge the timbre, not the delivery</b>These are people reading books aloud, so they're calmer than commentary. Pace and attitude get shaped later; the raw sound of the voice can't be.</div>
     <div><b>The red marks are the targets</b>Mid-low pitch (about 110 Hz), lots of pitch movement (animated, not monotone), and fast pace (3+ words a second).</div>
@@ -66,7 +67,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:bal
 
 <section class="band method">
   <h2>How these were chosen</h2>
-  <p>Each speaker's pitch, pitch movement and pace were measured over six clips. The score weighs closeness to 110 Hz (35%), pitch movement (30%) and pace (35%), and the top six are shown in score order. Candidates come from LibriTTS-R and Hi-Fi TTS (audiobook readers, CC BY 4.0) and Expresso (studio actors, CC BY-NC 4.0, fine because the videos won't be monetized). Samples are joined clips, loudness-matched, about 11 seconds each.</p>
+  <p>Each speaker's pitch, pitch movement and pace were measured over six clips. The score weighs closeness to 110 Hz (35%), pitch movement (30%) and pace (35%), and the top six are shown in score order. The last two are wildcards that scored lower but bring something the audiobook readers don't: Hi-Fi TTS 6097 is studio-grade audio, which trains cleaner, and Expresso ex01 is an actor recorded for expressiveness (laughing, happy and confused readings). Candidates come from LibriTTS-R and Hi-Fi TTS (audiobook readers, CC BY 4.0) and Expresso (studio actors, CC BY-NC 4.0, fine because the videos won't be monetized). Samples are joined clips, loudness-matched, about 11 seconds each.</p>
 </section>
 
 <div class="bar" role="region" aria-label="Your picks">
@@ -103,7 +104,7 @@ list.innerHTML = C.map(c => `
       <audio preload="none" src="${esc(c.file)}"></audio>
     </div>
     <div class="side">
-      <div class="who">${esc(c.source)} · speaker ${esc(c.speaker)} · ${esc(c.license)} · ${c.secs}s</div>
+      <div class="who">${c.wildcard ? '<b style="color:var(--accent)">Wildcard</b> · ' : ""}${esc(c.source)} · speaker ${esc(c.speaker)} · ${esc(c.license)} · ${c.secs}s</div>
       <div class="meters" style="margin-top:8px">
         ${meter("Pitch", c.pitch, 70, 170, 110, c.pitch + " Hz")}
         ${meter("Movement", c.move, 0, 5, 3, "±" + c.move + " st")}

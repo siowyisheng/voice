@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 PEAKS = 120
+TOP = 6  # candidates after this many are wildcards (see audition.py --wildcard)
 
 
 def peaks(mp3: Path) -> list[float]:
@@ -61,6 +62,7 @@ def main() -> None:
             "text": " / ".join(cl["text"] for cl in c["clips"]),
             "peaks": peaks(src),
             "secs": round(duration(src), 1),
+            "wildcard": rank > TOP,
         })
     template = (Path(__file__).parent / "audition_page.html").read_text()
     data = json.dumps(cands).replace("</", "<\\/")

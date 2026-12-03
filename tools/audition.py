@@ -201,6 +201,8 @@ def main() -> None:
     ap.add_argument("out", type=Path)
     ap.add_argument("--libritts-speakers", type=Path)
     ap.add_argument("--top", type=int, default=6)
+    ap.add_argument("--wildcard", action="append", default=[],
+                    help="SOURCE:SPEAKER to add after the top N even if it scores lower, e.g. 'Hi-Fi TTS:6097'")
     args = ap.parse_args()
     work = args.out / "clips"
     work.mkdir(parents=True, exist_ok=True)
@@ -226,9 +228,14 @@ def main() -> None:
                 print(f"  {n}/{len(jobs)}", file=sys.stderr)
 
     # Expresso and Hi-Fi TTS include female speakers too; keep male-range voices only.
-    male = [c for c in results if 0 < c.pitch_hz < 165]
+    # Too little audio makes the measurements meaningless.
+    reliable = [c for c in results if len(c.clips) >= 4 and sum(len(cl["text"].split()) for cl in c.clips) >= 40]
+    male = [c for c in reliable if 0 < c.pitch_hz < 165]
     male.sort(key=lambda c: c.score, reverse=True)
     shortlist = male[: args.top]
+    for wc in args.wildcard:
+        source, speaker = wc.rsplit(":", 1)
+        shortlist += [c for c in male if c.source == source and c.speaker == speaker and c not in shortlist]
     for rank, c in enumerate(shortlist, 1):
         c.clips = [{"text": t} for t in build_sample(c, args.out / f"{rank}-{c.source}-{c.speaker}.mp3".replace(" ", ""))]
     (args.out / "all.json").write_text(json.dumps([asdict(c) | {"clips": len(c.clips)} for c in male], indent=2))
